@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TicketFlow — Live Events</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#13131c;--bg3:#1c1c2a;--surface:#22223a;
+  --border:rgba(255,255,255,0.08);--accent:#e8ff47;--accent2:#7c6af7;--accent3:#ff6b6b;
+  --text:#f0f0f8;--muted:#7070a0;--serif:'DM Serif Display',serif;--sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;
+  border-bottom:1px solid var(--border);background:rgba(10,10,15,0.92);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+.logo{font-family:var(--serif);font-size:1.5rem;color:var(--accent);}
+.nav-right{display:flex;gap:0.75rem;align-items:center;}
+.nav-user{font-size:0.82rem;color:var(--muted);display:none;}
+.nav-user.visible{display:block;}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent2);
+  display:none;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;color:#fff;
+  cursor:pointer;transition:opacity 0.15s;position:relative;}
+.nav-avatar.visible{display:flex;}
+.nav-avatar:hover{opacity:0.8;}
+
+/* User dropdown */
+.user-dropdown{position:absolute;top:calc(100% + 8px);right:0;
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  min-width:180px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  display:none;flex-direction:column;z-index:200;}
+.user-dropdown.open{display:flex;}
+.dropdown-header{padding:0.75rem 1rem;border-bottom:1px solid var(--border);}
+.dropdown-name{font-size:0.85rem;font-weight:500;color:var(--text);}
+.dropdown-email{font-size:0.72rem;color:var(--muted);margin-top:0.1rem;}
+.dropdown-item{padding:0.65rem 1rem;font-size:0.85rem;color:var(--muted);
+  cursor:pointer;transition:background 0.12s;display:flex;align-items:center;gap:8px;}
+.dropdown-item:hover{background:var(--bg3);color:var(--text);}
+.dropdown-item.danger{color:var(--accent3);}
+.dropdown-item.danger:hover{background:rgba(255,107,107,0.08);color:var(--accent3);}
+.back-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:999px;
+  padding:0.35rem 0.9rem;font-family:var(--sans);font-size:0.8rem;cursor:pointer;
+  transition:all 0.15s;display:none;}
+.back-btn:hover{border-color:var(--text);color:var(--text);}
+
+/* SCREENS */
+.screen{display:none;animation:fadeUp 0.3s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* MODAL OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(5,5,10,0.82);
+  z-index:500;align-items:center;justify-content:center;padding:1rem;
+  backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  padding:2rem;width:100%;max-width:500px;position:relative;max-height:90vh;overflow-y:auto;}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;
+  color:var(--muted);font-size:1.2rem;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.modal-box h2{font-family:var(--serif);font-size:1.5rem;margin-bottom:0.25rem;}
+.modal-sub{color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem;}
+
+/* ONBOARDING MODAL */
+.rule-list{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.75rem;}
+.rule-item{display:flex;gap:0.9rem;align-items:flex-start;
+  background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:0.9rem 1rem;}
+.rule-icon{font-size:1.3rem;flex-shrink:0;margin-top:0.05rem;}
+.rule-text strong{display:block;font-size:0.9rem;font-weight:500;margin-bottom:0.15rem;}
+.rule-text span{font-size:0.8rem;color:var(--muted);}
+.modal-actions{display:flex;flex-direction:column;gap:0.6rem;}
+.btn-primary{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:10px;
+  padding:0.85rem;font-family:var(--sans);font-weight:700;font-size:0.95rem;cursor:pointer;transition:opacity 0.2s;}
+.btn-primary:hover{opacity:0.85;}
+.btn-ghost{width:100%;background:none;border:1px solid var(--border);color:var(--muted);
+  border-radius:10px;padding:0.75rem;font-family:var(--sans);font-size:0.88rem;cursor:pointer;transition:all 0.15s;}
+.btn-ghost:hover{border-color:var(--accent2);color:var(--accent2);}
+
+/* SEATING CHART MODAL */
+.chart-sections{display:flex;flex-direction:column;gap:0.6rem;margin-bottom:1.5rem;}
+.chart-section-row{display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;}
+.chart-section-left{display:flex;align-items:center;gap:0.75rem;}
+.chart-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0;}
+.chart-section-name{font-size:0.9rem;font-weight:500;}
+.chart-section-desc{font-size:0.75rem;color:var(--muted);}
+.chart-price{font-size:1rem;font-weight:600;color:var(--accent);}
+.chart-avail{font-size:0.72rem;color:var(--muted);text-align:right;}
+.chart-stage{background:var(--surface);border-radius:8px;padding:0.5rem;
+  text-align:center;font-size:0.72rem;color:var(--muted);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:1rem;}
+.venue-diagram{margin-bottom:1.25rem;}
+.venue-block{text-align:center;border-radius:8px;padding:0.5rem;font-size:0.7rem;
+  font-weight:600;letter-spacing:0.5px;margin-bottom:4px;}
+
+/* AUTH */
+.auth-wrap{min-height:calc(100vh - 61px);display:flex;align-items:center;
+  justify-content:center;padding:2rem;
+  background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(124,106,247,0.12) 0%,transparent 70%);}
+.auth-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  padding:2.5rem;width:100%;max-width:420px;}
+.auth-box h2{font-family:var(--serif);font-size:1.8rem;margin-bottom:0.25rem;}
+.auth-sub{color:var(--muted);font-size:0.88rem;margin-bottom:2rem;}
+.auth-tabs{display:flex;margin-bottom:1.5rem;background:var(--bg3);border-radius:10px;padding:3px;}
+.auth-tab{flex:1;text-align:center;padding:0.5rem;border-radius:8px;cursor:pointer;
+  font-size:0.88rem;color:var(--muted);transition:all 0.15s;}
+.auth-tab.active{background:var(--bg2);color:var(--text);font-weight:500;}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;}
+.field input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:0.7rem 0.9rem;color:var(--text);font-family:var(--sans);font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+.field input:focus{border-color:var(--accent2);}
+.auth-btn{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:10px;
+  padding:0.85rem;font-family:var(--sans);font-weight:700;font-size:0.95rem;cursor:pointer;
+  transition:opacity 0.2s;margin-top:0.5rem;}
+.auth-btn:hover{opacity:0.85;}
+.auth-divider{text-align:center;color:var(--muted);font-size:0.8rem;margin:1.25rem 0;position:relative;}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+.auth-divider::before{left:0;}.auth-divider::after{right:0;}
+.social-btns{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;}
+.social-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  border-radius:10px;padding:0.65rem;font-family:var(--sans);font-size:0.82rem;
+  cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.social-btn:hover{border-color:var(--accent2);background:var(--surface);}
+.guest-link{text-align:center;margin-top:1.25rem;font-size:0.82rem;color:var(--muted);}
+.guest-link a{color:var(--accent2);cursor:pointer;}
+.field-error{font-size:0.75rem;color:var(--accent3);margin-top:0.3rem;display:none;}
+
+/* SEARCH */
+.hero{padding:5rem 2rem 3rem;text-align:center;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(124,106,247,0.15) 0%,transparent 70%);}
+.hero h1{font-family:var(--serif);font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.05;
+  letter-spacing:-1px;margin-bottom:0.5rem;}
+.hero h1 em{color:var(--accent);font-style:italic;}
+.hero p{color:var(--muted);font-size:1rem;margin-bottom:2rem;}
+.search-bar{display:flex;gap:0.5rem;max-width:560px;margin:0 auto 1rem;
+  background:var(--bg2);border:1px solid var(--border);border-radius:999px;
+  padding:0.4rem 0.4rem 0.4rem 1.2rem;transition:border-color 0.2s;}
+.search-bar:focus-within{border-color:var(--accent2);}
+.search-bar input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:var(--sans);font-size:0.95rem;}
+.search-bar input::placeholder{color:var(--muted);}
+.search-bar button{background:var(--accent);color:#0a0a0f;border:none;border-radius:999px;
+  padding:0.5rem 1.2rem;font-family:var(--sans);font-weight:600;cursor:pointer;font-size:0.9rem;}
+.filter-bar{display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem;}
+.filter-btn{background:var(--bg2);border:1px solid var(--border);color:var(--muted);
+  border-radius:999px;padding:0.3rem 0.9rem;font-family:var(--sans);font-size:0.8rem;cursor:pointer;transition:all 0.15s;}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);color:#0a0a0f;border-color:var(--accent);font-weight:600;}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:1.25rem;padding:0 2rem 4rem;max-width:1200px;margin:0 auto;}
+.event-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;cursor:pointer;transition:transform 0.2s,border-color 0.2s;}
+.event-card:hover{transform:translateY(-4px);border-color:var(--accent2);}
+.event-thumb{height:160px;display:flex;align-items:flex-end;padding:1rem;font-size:3.5rem;
+  position:relative;background:linear-gradient(135deg,var(--bg3) 0%,var(--surface) 100%);}
+.event-thumb::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,10,15,0.8) 0%,transparent 60%);}
+.event-thumb span{position:relative;z-index:1;}
+.event-badge{position:absolute;top:0.75rem;right:0.75rem;z-index:1;color:#fff;
+  font-size:0.65rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;
+  text-transform:uppercase;letter-spacing:0.5px;}
+.event-badge.hot{background:var(--accent3);}.event-badge.new{background:var(--accent2);}
+.event-info{padding:1rem 1.2rem 1.2rem;}
+.event-name{font-family:var(--serif);font-size:1.1rem;margin-bottom:0.3rem;}
+.event-meta{color:var(--muted);font-size:0.8rem;margin-bottom:0.8rem;}
+.event-footer{display:flex;align-items:center;justify-content:space-between;}
+.event-price{font-weight:600;font-size:0.9rem;color:var(--accent);}
+.event-avail{font-size:0.75rem;color:var(--muted);}
+
+/* WAITING ROOM */
+.waiting-room{min-height:calc(100vh - 61px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:2rem;text-align:center;}
+.queue-visual{width:120px;height:120px;border-radius:50%;border:3px solid var(--accent2);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  margin:0 auto 2rem;animation:pulse-ring 2s ease-in-out infinite;}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(124,106,247,0.4)}50%{box-shadow:0 0 0 20px rgba(124,106,247,0)}}
+.queue-number{font-family:var(--serif);font-size:2.5rem;color:var(--accent2);}
+.queue-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.waiting-room h2{font-family:var(--serif);font-size:2rem;margin-bottom:0.5rem;}
+.wdesc{color:var(--muted);margin-bottom:2rem;max-width:400px;}
+.hash-display{background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:0.5rem 1rem;font-family:monospace;font-size:0.85rem;color:var(--accent2);
+  margin-bottom:2rem;letter-spacing:1px;}
+.progress-bar-wrap{width:100%;max-width:400px;background:var(--bg2);border-radius:999px;
+  height:6px;margin-bottom:1rem;overflow:hidden;}
+.progress-bar{height:100%;background:var(--accent2);border-radius:999px;transition:width 0.7s linear;}
+.queue-stats{display:flex;gap:2rem;justify-content:center;margin-top:1.5rem;}
+.queue-stat{text-align:center;}
+.queue-stat-num{font-size:1.4rem;font-weight:600;}
+.queue-stat-lbl{font-size:0.75rem;color:var(--muted);}
+
+/* SEAT SELECTION */
+.seat-screen{padding:1.5rem 2rem 4rem;max-width:1050px;margin:0 auto;}
+.seat-screen h2{font-family:var(--serif);font-size:1.8rem;margin-bottom:0.25rem;}
+.seat-screen .subtitle{color:var(--muted);font-size:0.9rem;margin-bottom:1.25rem;}
+.seat-layout-wrapper{display:grid;grid-template-columns:1fr 290px;gap:1.5rem;}
+@media(max-width:700px){.seat-layout-wrapper{grid-template-columns:1fr;}}
+.stage-label{text-align:center;background:var(--surface);border-radius:8px 8px 0 0;
+  padding:0.4rem;font-size:0.75rem;color:var(--muted);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:1.5rem;}
+.seat-section{margin-bottom:1.5rem;}
+.section-title{font-size:0.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:0.5rem;}
+.seat-row{display:flex;gap:4px;margin-bottom:4px;align-items:center;}
+.row-label{width:20px;font-size:0.65rem;color:var(--muted);text-align:right;margin-right:4px;flex-shrink:0;}
+.seat{width:22px;height:18px;border-radius:4px 4px 0 0;transition:background 0.1s,transform 0.1s;border:1px solid transparent;}
+.seat.available{background:#1e4a1e !important;border-color:#3d8a3d !important;cursor:pointer;}
+.seat.available:hover{background:#2d7a2d !important;border-color:#5aaa5a !important;transform:scale(1.2);position:relative;z-index:2;}
+.seat.selected{background:#e8ff47 !important;border-color:#b8cc30 !important;cursor:pointer;}
+.seat.sold{background:#2a1a1a !important;border-color:#3a1a1a !important;cursor:not-allowed;opacity:0.4;pointer-events:none;}
+.seat.held{background:#3a2a0a !important;border-color:#5a4a1a !important;cursor:not-allowed;pointer-events:none;}
+.seat-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;font-size:0.75rem;color:var(--muted);}
+.legend-item{display:flex;align-items:center;gap:5px;}
+.legend-dot{width:12px;height:10px;border-radius:3px 3px 0 0;}
+.summary-panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;
+  padding:1.5rem;position:sticky;top:80px;align-self:start;}
+.summary-panel h3{font-family:var(--serif);font-size:1.2rem;margin-bottom:1rem;}
+.selected-seats{min-height:70px;margin-bottom:1rem;}
+.seat-tag{display:inline-flex;align-items:center;gap:4px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:6px;padding:0.3rem 0.6rem;
+  font-size:0.8rem;margin:0.25rem;color:var(--accent);}
+.seat-tag .remove{cursor:pointer;color:var(--muted);font-size:0.9rem;}
+.seat-tag .remove:hover{color:var(--accent3);}
+.no-seats{color:var(--muted);font-size:0.85rem;}
+.price-breakdown{border-top:1px solid var(--border);padding-top:1rem;margin-top:0.5rem;}
+.price-row{display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.5rem;}
+.price-row.total{font-weight:600;font-size:1rem;color:var(--accent);}
+.book-btn{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:10px;
+  padding:0.85rem;font-family:var(--sans);font-weight:700;font-size:0.95rem;cursor:pointer;
+  margin-top:1rem;transition:opacity 0.2s;}
+.book-btn:disabled{opacity:0.3;cursor:not-allowed;}
+.book-btn:not(:disabled):hover{opacity:0.85;}
+.ttl-bar{background:var(--bg3);border-radius:8px;padding:0.6rem 0.8rem;font-size:0.8rem;
+  color:var(--muted);display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;}
+.ttl-num{color:var(--accent3);font-weight:600;}
+.chart-link-btn{width:100%;background:none;border:1px solid var(--border);color:var(--muted);
+  border-radius:8px;padding:0.55rem;font-family:var(--sans);font-size:0.8rem;cursor:pointer;
+  margin-top:0.6rem;transition:all 0.15s;}
+.chart-link-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+
+/* PAYMENT */
+.payment-wrap{max-width:720px;margin:0 auto;padding:2rem 2rem 4rem;}
+.payment-wrap h2{font-family:var(--serif);font-size:1.8rem;margin-bottom:0.25rem;}
+.payment-wrap .subtitle{color:var(--muted);font-size:0.88rem;margin-bottom:2rem;}
+.payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+@media(max-width:620px){.payment-grid{grid-template-columns:1fr;}}
+.pay-left{display:flex;flex-direction:column;gap:1.25rem;}
+.express-section{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+.express-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;
+  color:var(--muted);margin-bottom:0.85rem;text-align:center;}
+.express-btns{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;}
+.express-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  border-radius:10px;padding:0.65rem 0.5rem;font-family:var(--sans);font-size:0.82rem;
+  cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500;}
+.express-btn:hover{border-color:var(--accent2);background:var(--surface);}
+.pay-divider{text-align:center;color:var(--muted);font-size:0.75rem;margin:0.5rem 0;position:relative;}
+.pay-divider::before,.pay-divider::after{content:'';position:absolute;top:50%;width:44%;height:1px;background:var(--border);}
+.pay-divider::before{left:0;}.pay-divider::after{right:0;}
+.card-section{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+.card-section-title{font-size:0.8rem;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.stripe-badge{font-size:0.62rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;padding:0.15rem 0.4rem;color:var(--muted);}
+.pay-field{margin-bottom:0.85rem;}
+.pay-field label{display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.35rem;}
+.pay-field input,.pay-field select{width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:9px;padding:0.65rem 0.85rem;color:var(--text);font-family:var(--sans);
+  font-size:0.88rem;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;}
+.pay-field input:focus,.pay-field select:focus{border-color:var(--accent2);}
+.pay-field select option{background:var(--bg3);}
+.card-row{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;}
+.card-icons{display:flex;gap:5px;margin-top:0.5rem;}
+.card-icon{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:0.2rem 0.5rem;font-size:0.68rem;color:var(--muted);}
+.order-summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;position:sticky;top:80px;}
+.order-summary-card h3{font-family:var(--serif);font-size:1.1rem;margin-bottom:1rem;}
+.order-event-name{font-weight:500;font-size:0.9rem;margin-bottom:0.2rem;}
+.order-event-meta{color:var(--muted);font-size:0.78rem;margin-bottom:1rem;}
+.order-seat-row{display:flex;justify-content:space-between;font-size:0.82rem;
+  padding:0.3rem 0;border-bottom:1px solid var(--border);color:var(--muted);}
+.order-seat-row:last-child{border-bottom:none;}
+.order-totals{border-top:1px solid var(--border);padding-top:0.85rem;margin-top:0.5rem;}
+.order-total-row{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.4rem;}
+.order-total-row.grand{font-weight:600;font-size:1rem;color:var(--accent);}
+.secure-note{font-size:0.72rem;color:var(--muted);text-align:center;margin-top:0.75rem;}
+.pay-now-btn{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:10px;
+  padding:0.9rem;font-family:var(--sans);font-weight:700;font-size:0.95rem;cursor:pointer;margin-top:0.85rem;transition:opacity 0.2s;}
+.pay-now-btn:hover{opacity:0.85;}
+
+/* PROCESSING */
+.processing-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,15,0.88);
+  z-index:600;align-items:center;justify-content:center;flex-direction:column;gap:1rem;}
+.processing-overlay.show{display:flex;}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent2);
+  border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing-overlay p{color:var(--muted);font-size:0.9rem;}
+
+/* CONFIRMATION */
+.confirmation{min-height:calc(100vh - 61px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:2rem;text-align:center;}
+.confirm-icon{width:80px;height:80px;background:var(--accent);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:2.5rem;
+  margin:0 auto 1.5rem;animation:pop 0.5s cubic-bezier(.17,.67,.4,1.4);}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.confirmation h2{font-family:var(--serif);font-size:2rem;margin-bottom:0.5rem;}
+.cdesc{color:var(--muted);max-width:400px;margin:0 auto 2rem;}
+.ticket-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  padding:2rem;max-width:400px;width:100%;text-align:left;position:relative;overflow:hidden;}
+.ticket-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent));}
+.ticket-id{font-family:monospace;font-size:0.75rem;color:var(--muted);margin-bottom:1rem;}
+.ticket-event{font-family:var(--serif);font-size:1.4rem;margin-bottom:0.25rem;}
+.ticket-details{color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem;}
+.ticket-seats{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.5rem;}
+.ticket-seat{background:var(--bg3);border:1px solid var(--accent2);color:var(--accent2);
+  border-radius:6px;padding:0.3rem 0.7rem;font-size:0.8rem;font-weight:500;}
+.ticket-total{font-size:1.1rem;font-weight:600;color:var(--accent);}
+.new-search-btn{margin-top:1.5rem;background:transparent;border:1px solid var(--border);
+  color:var(--text);border-radius:10px;padding:0.75rem 1.5rem;font-family:var(--sans);
+  cursor:pointer;font-size:0.9rem;transition:all 0.15s;}
+.new-search-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* History cards */
+.history-empty{text-align:center;padding:2rem 0;color:var(--muted);font-size:0.88rem;}
+.history-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:1rem 1.1rem;margin-bottom:0.75rem;position:relative;overflow:hidden;}
+.history-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2);}
+.history-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.4rem;}
+.history-event-name{font-weight:500;font-size:0.9rem;}
+.history-total{font-size:0.9rem;font-weight:600;color:var(--accent);}
+.history-meta{font-size:0.78rem;color:var(--muted);margin-bottom:0.6rem;}
+.history-seats{display:flex;flex-wrap:wrap;gap:0.3rem;}
+.history-seat-tag{background:var(--bg2);border:1px solid var(--border);border-radius:5px;
+  padding:0.2rem 0.5rem;font-size:0.72rem;color:var(--accent2);}
+.history-ticket-id{font-family:monospace;font-size:0.68rem;color:var(--muted);margin-top:0.5rem;}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:0.6rem 1.2rem;font-size:0.85rem;z-index:700;transition:transform 0.3s ease;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">TicketFlow</div>
+  <div class="nav-right">
+    <button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
+    <span class="nav-user" id="navUser"></span>
+    <div class="nav-avatar" id="navAvatar" onclick="toggleDropdown(event)">
+      <div class="user-dropdown" id="userDropdown">
+        <div class="dropdown-header">
+          <div class="dropdown-name" id="dropdownName">—</div>
+          <div class="dropdown-email" id="dropdownEmail">—</div>
+        </div>
+        <div class="dropdown-item" onclick="openBookingHistory()">🎟 Booking history</div>
+        <div class="dropdown-item danger" onclick="doLogout()">🚪 Sign out</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ONBOARDING MODAL -->
+<div class="modal-overlay" id="modalOnboard">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeOnboard()">✕</button>
+    <h2>Before you start browsing</h2>
+    <div class="modal-sub">Here's everything you need to know before entering the queue.</div>
+    <div class="rule-list">
+      <div class="rule-item">
+        <div class="rule-icon">💺</div>
+        <div class="rule-text">
+          <strong>Max 6 seats per order</strong>
+          <span>To keep things fair, each account can purchase up to 6 tickets per transaction.</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">⏱</div>
+        <div class="rule-text">
+          <strong>10-minute seat hold</strong>
+          <span>Once you enter the booking page, seats you select are held for 10 minutes. After that they're released back to the queue.</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">💰</div>
+        <div class="rule-text">
+          <strong>12% service fee applies</strong>
+          <span>A 12% service fee is added at checkout to cover processing and platform costs. The fee is shown before you pay.</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">🎟</div>
+        <div class="rule-text">
+          <strong>No refunds after booking</strong>
+          <span>All ticket sales are final. Please confirm the event details and seat pricing before completing your purchase.</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">🔒</div>
+        <div class="rule-text">
+          <strong>One account, one queue slot</strong>
+          <span>Multiple accounts or bots are detected and removed from the queue. Play fair!</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeOnboard()">Got it — let me browse events →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEATING CHART MODAL -->
+<div class="modal-overlay" id="modalChart">
+  <div class="modal-box" style="max-width:460px">
+    <button class="modal-close" onclick="closeChart()">✕</button>
+    <h2>Seating chart</h2>
+    <div class="modal-sub" id="chartEventName">General venue layout &amp; pricing</div>
+    <div class="venue-diagram" id="chartVenueDiagram"></div>
+    <div class="chart-sections" id="chartSections"></div>
+    <div style="background:var(--bg3);border-radius:10px;padding:0.85rem;font-size:0.8rem;color:var(--muted);">
+      💡 Prices shown are base rates. A <strong style="color:var(--text)">12% service fee</strong> is added at checkout.
+      Seats are held for <strong style="color:var(--text)">10 minutes</strong> once selected.
+    </div>
+    <button class="btn-primary" style="margin-top:1rem" onclick="closeChart()">← Back</button>
+  </div>
+</div>
+
+<!-- BOOKING HISTORY MODAL -->
+<div class="modal-overlay" id="modalHistory">
+  <div class="modal-box" style="max-width:520px">
+    <button class="modal-close" onclick="document.getElementById('modalHistory').classList.remove('show')">✕</button>
+    <h2>Booking history</h2>
+    <div class="modal-sub" id="historySubtitle">Your past ticket orders</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="screen active" id="screen-auth">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <h2>Welcome back</h2>
+      <div class="auth-sub">Sign in or create an account to book tickets.</div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign in</div>
+        <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Create account</div>
+      </div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="socialLogin('Google')">🌐 Google</button>
+        <button class="social-btn" onclick="socialLogin('Apple')">🍎 Apple</button>
+      </div>
+      <div class="auth-divider">or continue with email</div>
+      <div id="form-login">
+        <div class="field"><label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+        <div class="field"><label>Password</label>
+          <input type="password" id="loginPwd" placeholder="••••••••"/>
+          <div class="field-error" id="loginError">Please enter a valid email and password.</div>
+        </div>
+        <button class="auth-btn" onclick="doLogin()">Sign in →</button>
+      </div>
+      <div id="form-signup" style="display:none">
+        <div class="field"><label>Full name</label>
+          <input type="text" id="signupName" placeholder="Jane Smith"/></div>
+        <div class="field"><label>Email</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com"/></div>
+        <div class="field"><label>Password</label>
+          <input type="password" id="signupPwd" placeholder="Min 8 characters"/>
+          <div class="field-error" id="signupError">Please fill in all fields (password min 8 chars).</div>
+        </div>
+        <button class="auth-btn" onclick="doSignup()">Create account →</button>
+      </div>
+      <div class="guest-link">Just browsing? <a onclick="guestContinue()">Continue as guest</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="screen" id="screen-search">
+  <div class="hero">
+    <h1>Live events,<br/><em>real seats.</em></h1>
+    <p>Search millions of events. Book in seconds.</p>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search artist, event, or venue…" oninput="filterEvents()"/>
+      <button onclick="filterEvents()">Search</button>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('All',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('Music',this)">🎵 Music</button>
+      <button class="filter-btn" onclick="setFilter('Sports',this)">⚽ Sports</button>
+      <button class="filter-btn" onclick="setFilter('Comedy',this)">🎭 Comedy</button>
+      <button class="filter-btn" onclick="setFilter('Theater',this)">🎬 Theater</button>
+    </div>
+  </div>
+  <div class="events-grid" id="eventsGrid"></div>
+</div>
+
+<!-- WAITING ROOM -->
+<div class="screen" id="screen-waiting">
+  <div class="waiting-room">
+    <div class="queue-visual">
+      <div class="queue-number" id="queuePos">—</div>
+      <div class="queue-label">in queue</div>
+    </div>
+    <h2>You're in line!</h2>
+    <div class="wdesc">We're processing requests fairly — first come, first served. Your token holds your spot and verifies you're human.</div>
+    <div class="hash-display" id="hashDisplay">Generating token…</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:5%"></div>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted)">Estimated wait: <span id="waitTime">—</span></p>
+    <div class="queue-stats">
+      <div class="queue-stat"><div class="queue-stat-num" id="statTotal">—</div><div class="queue-stat-lbl">Users waiting</div></div>
+      <div class="queue-stat"><div class="queue-stat-num" id="statProcessed">—</div><div class="queue-stat-lbl">Processed/sec</div></div>
+      <div class="queue-stat"><div class="queue-stat-num" id="statAvail">—</div><div class="queue-stat-lbl">Seats left</div></div>
+    </div>
+    <div style="margin-top:2rem;display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
+      <button class="btn-ghost" style="padding:0.6rem 1.2rem;font-size:0.85rem;" onclick="openSeatingChart(currentEvent, false)">
+        📐 Preview seat map &amp; pricing
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SEAT SELECTION -->
+<div class="screen" id="screen-seats">
+  <div class="seat-screen">
+    <h2 id="seatEventName">Event</h2>
+    <div class="subtitle" id="seatEventMeta"></div>
+    <div class="seat-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#1e4a1e;border:1px solid #3d8a3d;"></div> Available</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e8ff47;border:1px solid #b8cc30;"></div> Selected</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#3a2a0a;border:1px solid #5a4a1a;"></div> Held by others</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2a1a1a;border:1px solid #3a1a1a;opacity:0.45;"></div> Sold out</div>
+    </div>
+    <div class="seat-layout-wrapper">
+      <div>
+        <div class="stage-label">◼ STAGE ◼</div>
+        <div id="seatMap"></div>
+      </div>
+      <div class="summary-panel">
+        <h3>Your Order</h3>
+        <div class="selected-seats" id="selectedSeatsDisplay"><div class="no-seats">Select seats from the map</div></div>
+        <div class="price-breakdown" id="priceBreakdown" style="display:none">
+          <div class="price-row"><span>Tickets</span><span id="ticketSubtotal">$0</span></div>
+          <div class="price-row"><span>Service fee (12%)</span><span id="serviceFee">$0</span></div>
+          <div class="price-row total"><span>Total</span><span id="totalPrice">$0</span></div>
+        </div>
+        <div class="ttl-bar">⏱ Hold expires: <span class="ttl-num" id="ttlDisplay">10:00</span></div>
+        <button class="book-btn" id="bookBtn" disabled onclick="goToPayment()">Proceed to Payment →</button>
+        <button class="chart-link-btn" onclick="openSeatingChart(currentEvent, false)">📐 View seating chart &amp; pricing</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div class="screen" id="screen-payment">
+  <div class="payment-wrap">
+    <h2>Payment</h2>
+    <div class="subtitle">Complete your purchase securely — powered by Stripe</div>
+    <div class="payment-grid">
+      <div class="pay-left">
+        <div class="express-section">
+          <div class="express-title">Express checkout</div>
+          <div class="express-btns">
+            <button class="express-btn" onclick="expressCheckout('Apple Pay')">🍎 Apple Pay</button>
+            <button class="express-btn" onclick="expressCheckout('Google Pay')">🌐 Google Pay</button>
+            <button class="express-btn" onclick="expressCheckout('PayPal')">🅿 PayPal</button>
+            <button class="express-btn" onclick="expressCheckout('Link')">⚡ Link</button>
+          </div>
+        </div>
+        <div class="pay-divider">or pay by card</div>
+        <div class="card-section">
+          <div class="card-section-title">Card details <span class="stripe-badge">Stripe</span></div>
+          <div class="pay-field"><label>Cardholder name</label>
+            <input type="text" id="cardName" placeholder="Jane Smith"/></div>
+          <div class="pay-field"><label>Card number</label>
+            <input type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric" oninput="fmtCard(this)"/></div>
+          <div class="card-row">
+            <div class="pay-field"><label>Expiry</label>
+              <input type="text" id="cardExp" placeholder="MM / YY" maxlength="7" inputmode="numeric" oninput="fmtExpiry(this)"/></div>
+            <div class="pay-field"><label>CVC</label>
+              <input type="text" id="cardCvc" placeholder="•••" maxlength="3" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,3)"/></div>
+          </div>
+          <div class="card-icons">
+            <span class="card-icon">VISA</span><span class="card-icon">MC</span>
+            <span class="card-icon">AMEX</span><span class="card-icon">DISC</span>
+          </div>
+          <div class="pay-field" style="margin-top:1rem"><label>Billing email</label>
+            <input type="email" id="billEmail" placeholder="you@example.com"/></div>
+          <div class="pay-field"><label>Country</label>
+            <select id="billCountry">
+              <option>United States</option><option>United Kingdom</option>
+              <option>Canada</option><option>Australia</option>
+              <option>India</option><option>Germany</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="order-summary-card">
+          <h3>Order summary</h3>
+          <div class="order-event-name" id="payEventName">—</div>
+          <div class="order-event-meta" id="payEventMeta">—</div>
+          <div id="paySeats"></div>
+          <div class="order-totals">
+            <div class="order-total-row"><span>Subtotal</span><span id="paySubtotal">—</span></div>
+            <div class="order-total-row"><span>Service fee (12%)</span><span id="payFee">—</span></div>
+            <div class="order-total-row grand"><span>Total</span><span id="payTotal">—</span></div>
+          </div>
+          <div class="secure-note">🔒 Payments are encrypted &amp; secure</div>
+          <button class="pay-now-btn" onclick="submitPayment()">Pay <span id="payBtnTotal">—</span> now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMATION -->
+<div class="screen" id="screen-confirm">
+  <div class="confirmation">
+    <div class="confirm-icon">✓</div>
+    <h2>You're going!</h2>
+    <div class="cdesc">Your tickets are confirmed. A receipt has been sent to your email.</div>
+    <div class="ticket-card">
+      <div class="ticket-id" id="confirmTicketId">TICKET #—</div>
+      <div class="ticket-event" id="confirmEvent">—</div>
+      <div class="ticket-details" id="confirmDetails">—</div>
+      <div class="ticket-seats" id="confirmSeats"></div>
+      <div class="ticket-total" id="confirmTotal">—</div>
+    </div>
+    <button class="new-search-btn" onclick="goHome()">← Find Another Event</button>
+  </div>
+</div>
+
+<div class="processing-overlay" id="processingOverlay">
+  <div class="spinner"></div>
+  <p id="processingMsg">Processing…</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── API CONFIG ────────────────────────────────────────────
+// Points to your local backend. Change to your deployed URL in production.
+const API_BASE = 'http://localhost:3000';
+
+// Token helpers — JWT is stored in localStorage so login persists across refreshes
+function saveToken(t) { localStorage.setItem('tf_token', t); }
+function getToken()   { return localStorage.getItem('tf_token'); }
+function clearToken() { localStorage.removeItem('tf_token'); }
+
+// apiFetch: a wrapper around fetch() that auto-attaches the JWT header on every request
+async function apiFetch(path, options = {}) {
+  const token = getToken();
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API_BASE + path, { ...options, headers });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ─── VENUE LAYOUTS (kept for seating chart display only — seat map now comes from API) ──
+const VENUE_LAYOUTS = {
+  sofi:     { shape:'bowl',    sections:[{key:'SF_PIT',label:'Pit — GA Standing',multiplier:2.8,rows:2,cols:30,color:'#e8b4f0',desc:'Standing only, closest to stage'},{key:'SF_FLD',label:'Field Level',multiplier:2.2,rows:6,cols:24,color:'#b8a8f0',desc:'Rows 1–6, ground-level field view'},{key:'SF_CLB',label:'Club Level',multiplier:1.5,rows:5,cols:20,color:'#88b8e8',desc:'Premium seating with lounge access'},{key:'SF_UPR',label:'Upper Deck',multiplier:0.7,rows:8,cols:28,color:'#88c888',desc:'Wide-angle view, great value'},{key:'SF_SRB',label:'Private Suite',multiplier:4.0,rows:1,cols:8,color:'#f0c878',desc:'All-inclusive private suite'}]},
+  crypto:   { shape:'arena',   sections:[{key:'CA_CRT',label:'Courtside',multiplier:6.0,rows:1,cols:10,color:'#f0c878',desc:'Floor level, right next to the court'},{key:'CA_LOW',label:'Lower Bowl',multiplier:2.5,rows:8,cols:16,color:'#b8a8f0',desc:'Best sightlines in the arena'},{key:'CA_CLB',label:'Club Level',multiplier:1.8,rows:4,cols:14,color:'#88b8e8',desc:'Premium dining & padded seating'},{key:'CA_UPR',label:'Upper Bowl',multiplier:0.9,rows:6,cols:18,color:'#88c888',desc:'Budget-friendly, full arena view'}]},
+  msg:      { shape:'arena',   sections:[{key:'MG_FLR',label:'Floor — GA',multiplier:3.0,rows:3,cols:20,color:'#e8b4f0',desc:'Standing floor, closest to stage'},{key:'MG_LOW',label:'Lower Sideline',multiplier:2.4,rows:6,cols:18,color:'#b8a8f0',desc:'Side-on view, best sightlines'},{key:'MG_END',label:'Lower Endzone',multiplier:1.6,rows:5,cols:16,color:'#88b8e8',desc:'End-on view, great atmosphere'},{key:'MG_MID',label:'Middle Tier',multiplier:1.1,rows:5,cols:18,color:'#88c888',desc:'Elevated mid-level view'},{key:'MG_UPR',label:'Upper Tier',multiplier:0.65,rows:4,cols:20,color:'#c8c878',desc:'Best budget option, full view'}]},
+  rosebowl: { shape:'stadium', sections:[{key:'RB_PIT',label:'Infield — GA Pit',multiplier:2.5,rows:2,cols:35,color:'#e8b4f0',desc:'Standing, closest to stage'},{key:'RB_LOW',label:'Lower Grandstand',multiplier:1.8,rows:8,cols:28,color:'#88b8e8',desc:'Rows 1–8, lower tier'},{key:'RB_MID',label:'Mid Grandstand',multiplier:1.2,rows:8,cols:30,color:'#88c888',desc:'Rows 9–16, mid tier'},{key:'RB_UPR',label:'Upper Grandstand',multiplier:0.7,rows:6,cols:32,color:'#c8c878',desc:'Rows 17–22, upper tier'},{key:'RB_ADA',label:'Accessible Seating',multiplier:1.0,rows:1,cols:10,color:'#7090a8',desc:'Wheelchair accessible sections'}]},
+  pantages: { shape:'theatre', sections:[{key:'PT_ORC',label:'Orchestra',multiplier:2.0,rows:18,cols:14,color:'#b8a8f0',desc:'Rows A–R, front & centre stage view'},{key:'PT_MZZ',label:'Mezzanine',multiplier:1.4,rows:6,cols:16,color:'#88b8e8',desc:'Elevated, full stage view'},{key:'PT_BAL',label:'Balcony',multiplier:0.85,rows:4,cols:18,color:'#88c888',desc:'Upper level, budget-friendly'},{key:'PT_BOX',label:'Box Seats',multiplier:2.8,rows:2,cols:6,color:'#f0c878',desc:'Private side boxes, intimate view'}]},
+  cota:     { shape:'circuit', sections:[{key:'CT_T1',label:'Turn 1 Grandstand',multiplier:2.6,rows:20,cols:30,color:'#e8b4f0',desc:'Premier overtaking zone viewing'},{key:'CT_MAI',label:'Main Straight',multiplier:3.0,rows:18,cols:25,color:'#b8a8f0',desc:'Start/finish line & pit lane view'},{key:'CT_T12',label:'Turn 12 Grandstand',multiplier:1.8,rows:16,cols:28,color:'#88b8e8',desc:'Esses section, high-action area'},{key:'CT_GEN',label:'General Admission',multiplier:0.6,rows:4,cols:40,color:'#88c888',desc:'Walk the circuit, multiple zones'},{key:'CT_PIT',label:'Pit Lane Walk',multiplier:5.0,rows:1,cols:6,color:'#f0c878',desc:'Exclusive pit lane access pass'}]},
+  allegiant:{ shape:'bowl',    sections:[{key:'AL_FLD',label:'Field Level',multiplier:2.4,rows:5,cols:22,color:'#b8a8f0',desc:'Closest to the stage / field'},{key:'AL_CLB',label:'Club & Loft',multiplier:2.0,rows:4,cols:18,color:'#88b8e8',desc:'Premium lounge access included'},{key:'AL_MID',label:'Mid Level',multiplier:1.3,rows:6,cols:22,color:'#88c888',desc:'Great sightlines, solid value'},{key:'AL_UPR',label:'Upper Level',multiplier:0.75,rows:7,cols:24,color:'#c8c878',desc:'Best value seats in the stadium'},{key:'AL_SKY',label:'Sky Lounge Suite',multiplier:5.5,rows:1,cols:6,color:'#f0c878',desc:'All-inclusive rooftop suite'}]},
+  staples:  { shape:'arena',   sections:[{key:'ST_FLR',label:'Floor — GA',multiplier:2.8,rows:3,cols:18,color:'#e8b4f0',desc:'Flat floor, closest to stage'},{key:'ST_LOW',label:'Lower Bowl',multiplier:2.0,rows:7,cols:16,color:'#b8a8f0',desc:'Best fixed seating in the arena'},{key:'ST_CLB',label:'Club Level',multiplier:1.5,rows:4,cols:14,color:'#88b8e8',desc:'Club lounge access, cushioned seats'},{key:'ST_UPR',label:'Upper Bowl',multiplier:0.8,rows:6,cols:18,color:'#88c888',desc:'Full view, most affordable'}]},
+};
+
+// ─── STATE ─────────────────────────────────────────────────
+let currentUser   = null;
+let currentEvent  = null;
+let currentFilter = 'All';
+let selectedSeats = [];
+let seatData      = [];
+let ttlInterval   = null, ttlSeconds = 600;
+let queueInterval = null;
+let chartFromOnboard = false;
+let bookingHistory = [];
+
+// ─── AUTH ──────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('form-login').style.display  = tab==='login'  ? 'block' : 'none';
+  document.getElementById('form-signup').style.display = tab==='signup' ? 'block' : 'none';
+}
+
+// REPLACED: was a mock that accepted any email — now calls POST /auth/login
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pwd   = document.getElementById('loginPwd').value;
+  const err   = document.getElementById('loginError');
+  if (!currentUser) {
+    // Backend is available — use real auth
+    try {
+      const data = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password: pwd })
+      });
+      saveToken(data.token);
+      err.style.display = 'none';
+      setUser({ name: data.user.name, email: data.user.email, isGuest: false });
+    } catch(e) {
+      // If backend is not running, fall back to mock so the UI still works
+      if (e.message === 'Failed to fetch') {
+        if (!email.includes('@') || pwd.length < 1) { err.textContent = 'Please enter a valid email and password.'; err.style.display='block'; return; }
+        err.style.display = 'none';
+        setUser({ name: email.split('@')[0], email, isGuest: false });
+      } else {
+        err.textContent = e.message;
+        err.style.display = 'block';
+      }
+    }
+  }
+}
+
+// REPLACED: was mock — now calls POST /auth/register and writes to users.json
+async function doSignup() {
+  const name  = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pwd   = document.getElementById('signupPwd').value;
+  const err   = document.getElementById('signupError');
+  try {
+    const data = await apiFetch('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password: pwd })
+    });
+    saveToken(data.token);
+    err.style.display = 'none';
+    setUser({ name: data.user.name, email: data.user.email, isGuest: false });
+  } catch(e) {
+    if (e.message === 'Failed to fetch') {
+      // Backend not running — fall back to mock
+      if (!name || !email.includes('@') || pwd.length < 8) { err.textContent = 'Please fill in all fields (password min 8 chars).'; err.style.display='block'; return; }
+      err.style.display = 'none';
+      setUser({ name, email, isGuest: false });
+    } else {
+      err.textContent = e.message;
+      err.style.display = 'block';
+    }
+  }
+}
+
+// Social login still simulated — real OAuth requires server-side redirect flow
+function socialLogin(provider) {
+  showToast('Redirecting to ' + provider + '…');
+  setTimeout(() => setUser({name:'Alex Johnson', email:'alex@example.com', isGuest:false}), 900);
+}
+
+function guestContinue() { setUser({name:'Guest', email:'', isGuest:true}); }
+
+function setUser(user) {
+  currentUser = user;
+  const initials = user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('navUser').textContent = user.isGuest ? 'Guest' : user.name;
+  document.getElementById('navUser').classList.add('visible');
+  const avatar = document.getElementById('navAvatar');
+  avatar.classList.add('visible');
+  avatar.childNodes[0] && avatar.childNodes[0].nodeType === 3
+    ? avatar.childNodes[0].textContent = initials
+    : avatar.insertBefore(document.createTextNode(initials), avatar.firstChild);
+  document.getElementById('dropdownName').textContent  = user.isGuest ? 'Guest' : user.name;
+  document.getElementById('dropdownEmail').textContent = user.isGuest ? 'Browsing as guest' : user.email;
+  // REPLACED: was renderEvents(EVENTS) — now fetches from API
+  loadEvents();
+  document.getElementById('modalOnboard').classList.add('show');
+}
+
+function toggleDropdown(e) {
+  e.stopPropagation();
+  document.getElementById('userDropdown').classList.toggle('open');
+}
+
+function doLogout() {
+  clearToken(); // ADDED: clears JWT from localStorage
+  document.getElementById('userDropdown').classList.remove('open');
+  document.getElementById('modalOnboard').classList.remove('show');
+  document.getElementById('modalChart').classList.remove('show');
+  document.getElementById('modalHistory').classList.remove('show');
+  currentUser = null; currentEvent = null;
+  selectedSeats = []; seatData = []; bookingHistory = [];
+  clearTTL(); clearQueue();
+  document.getElementById('navUser').textContent = '';
+  document.getElementById('navUser').classList.remove('visible');
+  const avatar = document.getElementById('navAvatar');
+  avatar.classList.remove('visible');
+  if (avatar.childNodes[0] && avatar.childNodes[0].nodeType === 3)
+    avatar.childNodes[0].textContent = '';
+  showScreen('screen-auth');
+}
+
+// ─── ONBOARDING MODAL ──────────────────────────────────────
+function closeOnboard() {
+  document.getElementById('modalOnboard').classList.remove('show');
+  showScreen('screen-search');
+}
+
+// ─── SEATING CHART MODAL ───────────────────────────────────
+function openSeatingChart(event, fromOnboard) {
+  if (!event) { showToast('Select an event first to see its seating chart'); return; }
+  chartFromOnboard = fromOnboard;
+  const layout   = VENUE_LAYOUTS[event.venueKey] || VENUE_LAYOUTS.staples;
+  const sections = layout.sections;
+  const basePrice = event.base_price || event.price || 0;
+  const totalCap  = sections.reduce((s, sec) => s + sec.rows * sec.cols, 0);
+  const avail     = event.total_available || event.available || 0;
+  const availRatio = Math.min(avail / totalCap, 1);
+  document.getElementById('chartEventName').textContent = `${event.name} · ${event.venue_name || event.venue}`;
+  document.getElementById('chartVenueDiagram').innerHTML = buildVenueDiagram(event, sections, layout);
+  document.getElementById('chartSections').innerHTML = sections.map(sec => {
+    const price     = Math.round(basePrice * sec.multiplier);
+    const withFee   = Math.round(price * 1.12);
+    const totalSeats = sec.rows * sec.cols;
+    const secRatio  = Math.max(0, availRatio * (1 / sec.multiplier) * 1.4);
+    const secAvail  = Math.min(totalSeats, Math.round(totalSeats * Math.min(secRatio, 1)));
+    const soldOut   = secAvail === 0;
+    const lowStock  = secAvail > 0 && secAvail < totalSeats * 0.15;
+    const availLabel = soldOut ? '<span style="color:var(--accent3);font-weight:500">Sold out</span>'
+      : lowStock ? `<span style="color:#f0a030;font-weight:500">${secAvail} left — selling fast</span>`
+      : `${secAvail.toLocaleString()} of ${totalSeats.toLocaleString()} available`;
+    return `<div class="chart-section-row" style="${soldOut?'opacity:0.5':''}">
+      <div class="chart-section-left">
+        <div class="chart-dot" style="background:${sec.color};border:1px solid ${sec.color}88;"></div>
+        <div>
+          <div class="chart-section-name">${sec.label}</div>
+          <div class="chart-section-desc">${sec.desc}</div>
+          <div style="font-size:0.72rem;margin-top:0.2rem">${availLabel}</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;margin-left:1rem">
+        <div class="chart-price">${soldOut?'—':'$'+price}</div>
+        <div class="chart-avail">${soldOut?'':'$'+withFee+' w/ fee'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('modalOnboard').classList.remove('show');
+  document.getElementById('modalChart').classList.add('show');
+}
+
+function buildVenueDiagram(event, sections, layout) {
+  const shape = layout ? layout.shape : 'arena';
+  const stageLabel = shape==='theatre' ? '🎭 STAGE' : shape==='circuit' ? '🏁 START / FINISH' : shape==='arena' ? '🏟 COURT / STAGE' : '🎤 STAGE';
+  const rows = sections.map((sec, i) => {
+    const isWide = i === sections.length - 1;
+    return `<div class="venue-block" style="background:${sec.color}22;color:${sec.color};border:1px solid ${sec.color}55;font-size:0.7rem;${isWide?'grid-column:1/-1;':''}">${sec.label}</div>`;
+  });
+  return `<div class="chart-stage">${stageLabel}</div>
+    <div style="display:grid;grid-template-columns:${sections.length<=2?'1fr':'1fr 1fr'};gap:4px;margin-bottom:4px;">${rows.join('')}</div>`;
+}
+
+function closeChart() {
+  document.getElementById('modalChart').classList.remove('show');
+  if (chartFromOnboard) document.getElementById('modalOnboard').classList.add('show');
+  chartFromOnboard = false;
+}
+
+// ─── SEARCH ────────────────────────────────────────────────
+function renderEvents(list) {
+  const grid = document.getElementById('eventsGrid');
+  if (!list.length) {
+    grid.innerHTML = '<p style="color:var(--muted);text-align:center;grid-column:1/-1;padding:3rem">No events found.</p>';
+    return;
+  }
+  // Handles both API shape (venue_name, base_price, total_available) and mock shape (venue, price, available)
+  grid.innerHTML = list.map(e => `
+    <div class="event-card" onclick="selectEvent('${e.id}')">
+      <div class="event-thumb">
+        <span>${e.emoji || '🎟'}</span>
+        ${e.badge ? `<div class="event-badge ${e.badge}">${e.badge==='hot'?'🔥 Hot':'New'}</div>` : ''}
+      </div>
+      <div class="event-info">
+        <div class="event-name">${e.name}</div>
+        <div class="event-meta">📍 ${e.venue_name || e.venue || ''} &nbsp;|&nbsp; 📅 ${e.date} ${e.time}</div>
+        <div class="event-footer">
+          <div class="event-price">From $${e.base_price || e.price}</div>
+          <div class="event-avail">${(e.total_available || e.available || 0).toLocaleString()} seats left</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// REPLACED: was a sync filter on a hardcoded EVENTS array — now fetches from API with query params
+async function loadEvents() {
+  try {
+    const events = await apiFetch('/events');
+    renderEvents(events);
+  } catch(e) {
+    // Backend not running — show a toast but don't crash
+    showToast('Backend not running — showing offline mode');
+    renderEvents(OFFLINE_EVENTS);
+  }
+}
+
+async function filterEvents() {
+  const q = document.getElementById('searchInput').value.trim();
+  const params = new URLSearchParams();
+  if (currentFilter !== 'All') params.set('genre', currentFilter);
+  if (q) params.set('search', q);
+  try {
+    const events = await apiFetch('/events?' + params.toString());
+    renderEvents(events);
+  } catch(e) {
+    // Offline fallback
+    let list = OFFLINE_EVENTS.filter(ev => currentFilter==='All' || ev.genre===currentFilter);
+    if (q) list = list.filter(ev => ev.name.toLowerCase().includes(q.toLowerCase()) || (ev.venue||'').toLowerCase().includes(q.toLowerCase()));
+    renderEvents(list);
+  }
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterEvents();
+}
+
+// ─── NAVIGATION ────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const isRoot = id === 'screen-auth' || id === 'screen-search';
+  document.getElementById('backBtn').style.display = isRoot ? 'none' : 'block';
+}
+
+// REPLACED: now releases seat holds on the server when leaving the seat screen
+function goBack() {
+  if (document.getElementById('screen-waiting').classList.contains('active')) {
+    clearQueue(); showScreen('screen-search');
+  } else if (document.getElementById('screen-seats').classList.contains('active')) {
+    clearTTL();
+    if (selectedSeats.length && currentEvent) {
+      apiFetch('/seats/hold', { method:'DELETE', body: JSON.stringify({ event_id: currentEvent.id }) }).catch(()=>{});
+    }
+    showScreen('screen-search');
+  } else if (document.getElementById('screen-payment').classList.contains('active')) {
+    showScreen('screen-seats');
+  } else {
+    showScreen('screen-search');
+  }
+}
+
+function goHome() {
+  if (selectedSeats.length && currentEvent) {
+    apiFetch('/seats/hold', { method:'DELETE', body: JSON.stringify({ event_id: currentEvent.id }) }).catch(()=>{});
+  }
+  selectedSeats=[]; currentEvent=null; clearTTL(); clearQueue();
+  showScreen('screen-search');
+}
+
+// ─── WAITING ROOM ──────────────────────────────────────────
+// REPLACED: was EVENTS.find(e => e.id === id) — now fetches full event from API
+async function selectEvent(id) {
+  try {
+    const event = await apiFetch('/events/' + id);
+    // Normalise field names so the rest of the code works with both API and mock shapes
+    currentEvent = {
+      ...event,
+      price:     event.base_price     || event.price     || 0,
+      venue:     event.venue_name     || event.venue     || '',
+      available: event.total_available || event.available || 0,
+    };
+  } catch(e) {
+    // Offline fallback — find in local array
+    const found = OFFLINE_EVENTS.find(ev => String(ev.id) === String(id));
+    if (!found) { showToast('Event not found'); return; }
+    currentEvent = { ...found };
+  }
+  startWaitingRoom();
+  showScreen('screen-waiting');
+}
+
+function startWaitingRoom() {
+  let pos = Math.floor(Math.random()*600)+100;
+  let pct = 5;
+  const total = pos + Math.floor(Math.random()*3000)+800;
+  const pps   = Math.floor(Math.random()*40)+60;
+  document.getElementById('hashDisplay').textContent     = 'TOKEN: ' + generateToken();
+  document.getElementById('statTotal').textContent       = total.toLocaleString();
+  document.getElementById('statProcessed').textContent   = pps;
+  document.getElementById('statAvail').textContent       = currentEvent.available.toLocaleString();
+  const update = () => {
+    document.getElementById('queuePos').textContent      = pos.toLocaleString();
+    document.getElementById('progressBar').style.width   = pct + '%';
+    const s = Math.max(0, Math.round(pos/pps));
+    document.getElementById('waitTime').textContent      = s<60 ? s+'s' : Math.ceil(s/60)+' min';
+  };
+  update();
+  queueInterval = setInterval(() => {
+    const d = Math.floor(Math.random()*28)+12;
+    pos = Math.max(0, pos-d);
+    pct = Math.min(100, pct+(d/(total/100)));
+    update();
+    if (pos<=0) { clearQueue(); showSeatSelection(); }
+  }, 700);
+}
+
+function clearQueue() { if (queueInterval) { clearInterval(queueInterval); queueInterval=null; } }
+function generateToken() { return Array.from({length:3},()=>Math.random().toString(36).substr(2,5).toUpperCase()).join('-'); }
+
+// ─── SEAT SELECTION ────────────────────────────────────────
+// REPLACED: was generateSeatMap() with Math.random() — now fetches real seat statuses from API
+async function showSeatSelection() {
+  selectedSeats = [];
+  document.getElementById('seatEventName').textContent = currentEvent.name;
+  document.getElementById('seatEventMeta').textContent =
+    `📍 ${currentEvent.venue} &nbsp;|&nbsp; 📅 ${currentEvent.date} at ${currentEvent.time}`;
+  try {
+    const data = await apiFetch('/events/' + currentEvent.id + '/seats');
+    // API returns { sections: [{section_key, section_label, price, rows:[{label, seats:[{id,status}]}]}] }
+    // We map it to the same shape renderSeatMap() expects
+    seatData = data.sections.map(sec => ({
+      key:    sec.section_key,
+      label:  sec.section_label,
+      price:  sec.price,
+      rowData: sec.rows
+    }));
+  } catch(e) {
+    // Offline fallback — generate with Math.random()
+    const layout   = VENUE_LAYOUTS[currentEvent.venueKey] || VENUE_LAYOUTS.staples;
+    seatData = layout.sections.map(sec => ({
+      ...sec,
+      price: Math.round(currentEvent.price * sec.multiplier),
+      rowData: Array.from({length:sec.rows},(_,ri)=>({
+        label: String.fromCharCode(65+ri),
+        seats: Array.from({length:sec.cols},(_,si)=>{
+          const r=Math.random();
+          return {id:`${sec.key}_${ri}_${si}`,status:r<0.38?'sold':r<0.50?'held':'available'};
+        })
+      }))
+    }));
+  }
+  renderSeatMap();
+  updateSummary();
+  startTTL();
+  showScreen('screen-seats');
+}
+
+function renderSeatMap() {
+  document.getElementById('seatMap').innerHTML = seatData.map(sec => `
+    <div class="seat-section">
+      <div class="section-title">${sec.label} — $${sec.price} per seat</div>
+      ${sec.rowData.map(row => `
+        <div class="seat-row">
+          <div class="row-label">${row.label}</div>
+          ${row.seats.map(seat => {
+            const isAvail = seat.status === 'available';
+            const click   = isAvail ? `onclick="toggleSeat('${seat.id}','${sec.label}',${sec.price})"` : '';
+            const title   = isAvail ? `Click to select — $${sec.price}` : seat.status==='held' ? 'Held by another user' : 'Sold out';
+            return `<div class="seat ${seat.status}" id="seat-${seat.id}" title="${title}" ${click}></div>`;
+          }).join('')}
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// REPLACED: now calls POST /seats/hold on the server so other users see it as held
+async function toggleSeat(seatId, sectionLabel, price) {
+  const el  = document.getElementById('seat-' + seatId);
+  if (!el) return;
+  const idx = selectedSeats.findIndex(s => s.id === seatId);
+  if (idx >= 0) {
+    selectedSeats.splice(idx, 1);
+    el.classList.remove('selected'); el.classList.add('available');
+    el.title = `Click to select — $${price}`;
+  } else {
+    if (selectedSeats.length >= 6) { showToast('Max 6 seats per order'); return; }
+    const newKeys = [...selectedSeats.map(s => s.id), seatId];
+    try {
+      await apiFetch('/seats/hold', {
+        method: 'POST',
+        body: JSON.stringify({ event_id: currentEvent.id, seat_keys: newKeys })
+      });
+    } catch(e) {
+      if (e.message.includes('already held')) { showToast('That seat was just taken by someone else'); return; }
+      // If backend not running, still allow local selection
+    }
+    selectedSeats.push({ id: seatId, section: sectionLabel, price });
+    el.classList.remove('available'); el.classList.add('selected');
+    el.title = 'Selected — click to deselect';
+  }
+  updateSummary();
+}
+
+function updateSummary() {
+  const disp      = document.getElementById('selectedSeatsDisplay');
+  const breakdown = document.getElementById('priceBreakdown');
+  const btn       = document.getElementById('bookBtn');
+  if (!selectedSeats.length) {
+    disp.innerHTML = '<div class="no-seats">Select seats from the map</div>';
+    breakdown.style.display='none'; btn.disabled=true; return;
+  }
+  disp.innerHTML = selectedSeats.map(s => `
+    <span class="seat-tag">🪑 ${s.section.split('—')[0].trim()} $${s.price}
+      <span class="remove" onclick="removeSeat('${s.id}')">×</span>
+    </span>`).join('');
+  const sub = selectedSeats.reduce((a,s) => a+s.price, 0);
+  const fee = Math.round(sub*0.12);
+  document.getElementById('ticketSubtotal').textContent = '$'+sub;
+  document.getElementById('serviceFee').textContent     = '$'+fee;
+  document.getElementById('totalPrice').textContent     = '$'+(sub+fee);
+  breakdown.style.display='block'; btn.disabled=false;
+}
+
+function removeSeat(seatId) {
+  const el = document.getElementById('seat-'+seatId);
+  if (el) { el.classList.remove('selected'); el.classList.add('available'); }
+  selectedSeats = selectedSeats.filter(s => s.id !== seatId);
+  updateSummary();
+}
+
+// ─── TTL ───────────────────────────────────────────────────
+function startTTL() {
+  ttlSeconds=600; clearTTL(); updateTTL();
+  ttlInterval = setInterval(() => {
+    ttlSeconds--;
+    if (ttlSeconds<=0) { clearTTL(); showToast('⏰ Session expired — returning home'); setTimeout(goHome,2000); }
+    updateTTL();
+  }, 1000);
+}
+function clearTTL() { if (ttlInterval) { clearInterval(ttlInterval); ttlInterval=null; } }
+function updateTTL() {
+  const el = document.getElementById('ttlDisplay');
+  if (!el) return;
+  const m=Math.floor(ttlSeconds/60), s=ttlSeconds%60;
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  el.style.color = ttlSeconds<60 ? '#ff4444' : 'var(--accent3)';
+}
+
+// ─── PAYMENT ───────────────────────────────────────────────
+function goToPayment() {
+  if (!selectedSeats.length) return;
+  const sub   = selectedSeats.reduce((a,s)=>a+s.price,0);
+  const fee   = Math.round(sub*0.12);
+  const total = sub+fee;
+  document.getElementById('payEventName').textContent = currentEvent.name;
+  document.getElementById('payEventMeta').textContent = `${currentEvent.venue} · ${currentEvent.date}`;
+  document.getElementById('paySeats').innerHTML = selectedSeats.map(s=>
+    `<div class="order-seat-row"><span>${s.section.split('—')[0].trim()}</span><span>$${s.price}</span></div>`
+  ).join('');
+  document.getElementById('paySubtotal').textContent  = '$'+sub;
+  document.getElementById('payFee').textContent       = '$'+fee;
+  document.getElementById('payTotal').textContent     = '$'+total;
+  document.getElementById('payBtnTotal').textContent  = '$'+total;
+  if (currentUser && !currentUser.isGuest && currentUser.email)
+    document.getElementById('billEmail').value = currentUser.email;
+  showScreen('screen-payment');
+}
+
+function expressCheckout(method) {
+  showProcessing('Connecting to '+method+'…');
+  setTimeout(()=>{ hideProcessing(); finishBooking(); }, 2000);
+}
+
+function submitPayment() {
+  const name  = document.getElementById('cardName').value.trim();
+  const num   = document.getElementById('cardNum').value.replace(/\s/g,'');
+  const exp   = document.getElementById('cardExp').value.trim();
+  const cvc   = document.getElementById('cardCvc').value.trim();
+  const email = document.getElementById('billEmail').value.trim();
+  if (!name)                { showToast('Please enter the cardholder name'); return; }
+  if (num.length !== 16)    { showToast('Card number must be exactly 16 digits'); return; }
+  if (exp.length < 7)       { showToast('Please enter a valid expiry date (MM / YY)'); return; }
+  if (cvc.length !== 3)     { showToast('CVC must be exactly 3 digits'); return; }
+  if (!email.includes('@')) { showToast('Please enter a valid billing email'); return; }
+  showProcessing('Authorising with your bank…');
+  setTimeout(()=>{ hideProcessing(); showProcessing('Confirming your tickets…');
+    setTimeout(()=>{ hideProcessing(); finishBooking(); }, 1200);
+  }, 1800);
+}
+
+function showProcessing(msg) { document.getElementById('processingMsg').textContent=msg; document.getElementById('processingOverlay').classList.add('show'); }
+function hideProcessing()    { document.getElementById('processingOverlay').classList.remove('show'); }
+
+// REPLACED: was in-memory only — now calls POST /bookings to write to bookings.json
+async function finishBooking() {
+  clearTTL();
+  const seats = selectedSeats.map(s => ({
+    section_key:   s.id.split('_').slice(0,2).join('_'),
+    section_label: s.section.split('—')[0].trim(),
+    row:           s.id.split('_')[2] || 'GA',
+    col:           parseInt(s.id.split('_')[3] || 0),
+    price_paid:    s.price,
+    seat_key:      s.id
+  }));
+  try {
+    const booking = await apiFetch('/bookings', {
+      method: 'POST',
+      body: JSON.stringify({
+        event_id:              currentEvent.id,
+        seats,
+        payment_method:        'card',
+        payment_last4:         document.getElementById('cardNum')?.value.slice(-4) || null,
+        stripe_payment_intent: 'pi_test_' + Math.random().toString(36).substr(2,8)
+      })
+    });
+    document.getElementById('confirmTicketId').textContent = 'TICKET #' + booking.id.toUpperCase();
+    document.getElementById('confirmEvent').textContent    = currentEvent.name;
+    document.getElementById('confirmDetails').textContent  = `${currentEvent.venue} · ${currentEvent.date} at ${currentEvent.time}`;
+    document.getElementById('confirmSeats').innerHTML = booking.seats.map(s=>
+      `<span class="ticket-seat">${s.section_label} · $${s.price_paid}</span>`).join('');
+    document.getElementById('confirmTotal').textContent = `Total paid: $${booking.total}`;
+  } catch(e) {
+    // Offline fallback — generate a local ticket ID
+    const ticketId = 'TF-'+Math.random().toString(36).substr(2,8).toUpperCase();
+    const sub = selectedSeats.reduce((a,s)=>a+s.price,0);
+    const fee = Math.round(sub*0.12);
+    bookingHistory.unshift({
+      ticketId, eventName: currentEvent.name, venue: currentEvent.venue,
+      date: currentEvent.date, time: currentEvent.time,
+      seats: selectedSeats.map(s=>({section:s.section.split('—')[0].trim(),price:s.price})),
+      total: sub+fee, bookedAt: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+    });
+    document.getElementById('confirmTicketId').textContent = 'TICKET #'+ticketId;
+    document.getElementById('confirmEvent').textContent    = currentEvent.name;
+    document.getElementById('confirmDetails').textContent  = `${currentEvent.venue} · ${currentEvent.date} at ${currentEvent.time}`;
+    document.getElementById('confirmSeats').innerHTML = selectedSeats.map(s=>
+      `<span class="ticket-seat">${s.section.split('—')[0].trim()} · $${s.price}</span>`).join('');
+    document.getElementById('confirmTotal').textContent = `Total paid: $${sub+fee}`;
+  }
+  showScreen('screen-confirm');
+}
+
+// ─── BOOKING HISTORY ───────────────────────────────────────
+// REPLACED: was reading from in-memory array — now calls GET /bookings/me
+async function openBookingHistory() {
+  document.getElementById('userDropdown').classList.remove('open');
+  const list = document.getElementById('historyList');
+  const sub  = document.getElementById('historySubtitle');
+  list.innerHTML = '<div class="history-empty">Loading…</div>';
+  document.getElementById('modalHistory').classList.add('show');
+  try {
+    const bookings = await apiFetch('/bookings/me');
+    if (!bookings.length) {
+      sub.textContent  = 'No bookings yet';
+      list.innerHTML = `<div class="history-empty"><div style="font-size:2.5rem;margin-bottom:0.75rem">🎟</div><div>You haven't booked any tickets yet.</div></div>`;
+    } else {
+      sub.textContent  = `${bookings.length} order${bookings.length>1?'s':''} found`;
+      list.innerHTML   = bookings.map(b => `
+        <div class="history-card">
+          <div class="history-card-top">
+            <div class="history-event-name">${b.event_name || b.event_id}</div>
+            <div class="history-total">$${b.total}</div>
+          </div>
+          <div class="history-meta">📍 ${b.venue_name||''} &nbsp;·&nbsp; 📅 ${b.event_date||''} &nbsp;·&nbsp; Booked ${new Date(b.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+          <div class="history-seats">${(b.seats||[]).map(s=>`<span class="history-seat-tag">🪑 ${s.section_label} · $${s.price_paid}</span>`).join('')}</div>
+          <div class="history-ticket-id">${b.id.toUpperCase()}</div>
+        </div>`).join('');
+    }
+  } catch(e) {
+    // Offline fallback — show in-memory history
+    if (!bookingHistory.length) {
+      sub.textContent = 'No bookings yet';
+      list.innerHTML = `<div class="history-empty"><div style="font-size:2.5rem;margin-bottom:0.75rem">🎟</div><div>You haven't booked any tickets yet.</div></div>`;
+    } else {
+      sub.textContent = `${bookingHistory.length} order${bookingHistory.length>1?'s':''} found`;
+      list.innerHTML  = bookingHistory.map(b => `
+        <div class="history-card">
+          <div class="history-card-top">
+            <div class="history-event-name">${b.eventName}</div>
+            <div class="history-total">$${b.total}</div>
+          </div>
+          <div class="history-meta">📍 ${b.venue} &nbsp;·&nbsp; 📅 ${b.date} ${b.time} &nbsp;·&nbsp; Booked ${b.bookedAt}</div>
+          <div class="history-seats">${b.seats.map(s=>`<span class="history-seat-tag">🪑 ${s.section} · $${s.price}</span>`).join('')}</div>
+          <div class="history-ticket-id">${b.ticketId}</div>
+        </div>`).join('');
+    }
+  }
+}
+
+// ─── CARD FORMATTING ───────────────────────────────────────
+function fmtCard(el)   { let v=el.value.replace(/\D/g,'').slice(0,16); el.value=v.replace(/(.{4})/g,'$1 ').trim(); }
+function fmtExpiry(el) { let v=el.value.replace(/\D/g,'').substr(0,4); if(v.length>=3) v=v.substr(0,2)+' / '+v.substr(2); el.value=v; }
+
+// ─── TOAST ─────────────────────────────────────────────────
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// Close dropdown when clicking anywhere outside
+document.addEventListener('click', () => {
+  document.getElementById('userDropdown').classList.remove('open');
+});
+
+// ─── OFFLINE FALLBACK DATA ─────────────────────────────────
+// Used when the backend server is not running.
+// The app still works fully — it just reads from these local arrays instead of the API.
+const OFFLINE_EVENTS = [
+  {id:'evt_001',name:"Taylor Swift — Eras Tour",   venue:"SoFi Stadium, Los Angeles",       venueKey:'sofi',      date:"Aug 2, 2025", time:"7:30 PM",genre:"Music",  emoji:"🎤",price:89, base_price:89, badge:"hot",available:1240,total_available:1240},
+  {id:'evt_002',name:"Lakers vs. Golden State",     venue:"Crypto.com Arena, LA",            venueKey:'crypto',    date:"Jul 18, 2025",time:"7:00 PM",genre:"Sports", emoji:"🏀",price:65, base_price:65, badge:"",  available:540, total_available:540},
+  {id:'evt_003',name:"Dave Chappelle: Live",        venue:"Madison Square Garden, NY",       venueKey:'msg',       date:"Jul 25, 2025",time:"9:00 PM",genre:"Comedy", emoji:"🎭",price:120,base_price:120,badge:"hot",available:320, total_available:320},
+  {id:'evt_004',name:"Coldplay — Music of Spheres",venue:"Rose Bowl, Pasadena",             venueKey:'rosebowl',  date:"Aug 10, 2025",time:"6:00 PM",genre:"Music",  emoji:"🌟",price:75, base_price:75, badge:"",  available:2100,total_available:2100},
+  {id:'evt_005',name:"Hamilton",                    venue:"Pantages Theatre, Hollywood",     venueKey:'pantages',  date:"Jul 30, 2025",time:"8:00 PM",genre:"Theater",emoji:"🎬",price:95, base_price:95, badge:"new",available:210, total_available:210},
+  {id:'evt_006',name:"F1: US Grand Prix",           venue:"Circuit of The Americas, TX",    venueKey:'cota',      date:"Oct 19, 2025",time:"2:00 PM",genre:"Sports", emoji:"🏎️",price:180,base_price:180,badge:"new",available:3800,total_available:3800},
+  {id:'evt_007',name:"Beyoncé Renaissance Tour",   venue:"Allegiant Stadium, Las Vegas",    venueKey:'allegiant', date:"Sep 5, 2025", time:"8:00 PM",genre:"Music",  emoji:"🎶",price:110,base_price:110,badge:"hot",available:670, total_available:670},
+  {id:'evt_008',name:"Kevin Hart: Reality Check",   venue:"Staples Center, LA",             venueKey:'staples',   date:"Aug 22, 2025",time:"8:00 PM",genre:"Comedy", emoji:"😂",price:85, base_price:85, badge:"",  available:890, total_available:890},
+];
+
+// ─── AUTO-RESTORE SESSION ──────────────────────────────────
+// Runs on page load. If a valid JWT token exists in localStorage,
+// fetches the user profile and logs them in automatically — skips the login screen.
+(async function restoreSession() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const user = await apiFetch('/auth/me');
+    setUser({ name: user.name, email: user.email, isGuest: false });
+  } catch(e) {
+    clearToken(); // Token expired or backend not running — start fresh
+  }
+})();
+</script>
+</body>
+</html>

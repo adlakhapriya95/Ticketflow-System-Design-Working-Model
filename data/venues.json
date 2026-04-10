@@ -1,0 +1,135 @@
+[
+  {
+    "id": "venue_001",
+    "name": "SoFi Stadium",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "address": "1001 Stadium Dr, Inglewood, CA 90301",
+    "capacity": 70240,
+    "layout_key": "sofi",
+    "sections": [
+      { "key": "SF_PIT", "label": "Pit — GA Standing",  "rows": 2,  "cols": 30, "price_multiplier": 2.8 },
+      { "key": "SF_FLD", "label": "Field Level",         "rows": 6,  "cols": 24, "price_multiplier": 2.2 },
+      { "key": "SF_CLB", "label": "Club Level",          "rows": 5,  "cols": 20, "price_multiplier": 1.5 },
+      { "key": "SF_UPR", "label": "Upper Deck",          "rows": 8,  "cols": 28, "price_multiplier": 0.7 },
+      { "key": "SF_SRB", "label": "Private Suite",       "rows": 1,  "cols": 8,  "price_multiplier": 4.0 }
+    ]
+  },
+  {
+    "id": "venue_002",
+    "name": "Crypto.com Arena",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "address": "1111 S Figueroa St, Los Angeles, CA 90015",
+    "capacity": 19060,
+    "layout_key": "crypto",
+    "sections": [
+      { "key": "CA_CRT", "label": "Courtside",   "rows": 1, "cols": 10, "price_multiplier": 6.0 },
+      { "key": "CA_LOW", "label": "Lower Bowl",  "rows": 8, "cols": 16, "price_multiplier": 2.5 },
+      { "key": "CA_CLB", "label": "Club Level",  "rows": 4, "cols": 14, "price_multiplier": 1.8 },
+      { "key": "CA_UPR", "label": "Upper Bowl",  "rows": 6, "cols": 18, "price_multiplier": 0.9 }
+    ]
+  },
+  {
+    "id": "venue_003",
+    "name": "Madison Square Garden",
+    "city": "New York",
+    "state": "NY",
+    "country": "US",
+    "address": "4 Pennsylvania Plaza, New York, NY 10001",
+    "capacity": 20789,
+    "layout_key": "msg",
+    "sections": [
+      { "key": "MG_FLR", "label": "Floor — GA",       "rows": 3, "cols": 20, "price_multiplier": 3.0 },
+      { "key": "MG_LOW", "label": "Lower Sideline",   "rows": 6, "cols": 18, "price_multiplier": 2.4 },
+      { "key": "MG_END", "label": "Lower Endzone",    "rows": 5, "cols": 16, "price_multiplier": 1.6 },
+      { "key": "MG_MID", "label": "Middle Tier",      "rows": 5, "cols": 18, "price_multiplier": 1.1 },
+      { "key": "MG_UPR", "label": "Upper Tier",       "rows": 4, "cols": 20, "price_multiplier": 0.65 }
+    ]
+  },
+  {
+    "id": "venue_004",
+    "name": "Rose Bowl",
+    "city": "Pasadena",
+    "state": "CA",
+    "country": "US",
+    "address": "1001 Rose Bowl Dr, Pasadena, CA 91103",
+    "capacity": 92542,
+    "layout_key": "rosebowl",
+    "sections": [
+      { "key": "RB_PIT", "label": "Infield — GA Pit",   "rows": 2, "cols": 35, "price_multiplier": 2.5 },
+      { "key": "RB_LOW", "label": "Lower Grandstand",   "rows": 8, "cols": 28, "price_multiplier": 1.8 },
+      { "key": "RB_MID", "label": "Mid Grandstand",     "rows": 8, "cols": 30, "price_multiplier": 1.2 },
+      { "key": "RB_UPR", "label": "Upper Grandstand",   "rows": 6, "cols": 32, "price_multiplier": 0.7 },
+      { "key": "RB_ADA", "label": "Accessible Seating", "rows": 1, "cols": 10, "price_multiplier": 1.0 }
+    ]
+  },
+  {
+    "id": "venue_005",
+    "name": "Pantages Theatre",
+    "city": "Hollywood",
+    "state": "CA",
+    "country": "US",
+    "address": "6233 Hollywood Blvd, Los Angeles, CA 90028",
+    "capacity": 2703,
+    "layout_key": "pantages",
+    "sections": [
+      { "key": "PT_ORC", "label": "Orchestra",   "rows": 18, "cols": 14, "price_multiplier": 2.0 },
+      { "key": "PT_MZZ", "label": "Mezzanine",   "rows": 6,  "cols": 16, "price_multiplier": 1.4 },
+      { "key": "PT_BAL", "label": "Balcony",     "rows": 4,  "cols": 18, "price_multiplier": 0.85 },
+      { "key": "PT_BOX", "label": "Box Seats",   "rows": 2,  "cols": 6,  "price_multiplier": 2.8 }
+    ]
+  },
+  {
+    "id": "venue_006",
+    "name": "Circuit of The Americas",
+    "city": "Austin",
+    "state": "TX",
+    "country": "US",
+    "address": "9201 Circuit of the Americas Blvd, Austin, TX 78617",
+    "capacity": 120000,
+    "layout_key": "cota",
+    "sections": [
+      { "key": "CT_T1",  "label": "Turn 1 Grandstand",  "rows": 20, "cols": 30, "price_multiplier": 2.6 },
+      { "key": "CT_MAI", "label": "Main Straight",       "rows": 18, "cols": 25, "price_multiplier": 3.0 },
+      { "key": "CT_T12", "label": "Turn 12 Grandstand", "rows": 16, "cols": 28, "price_multiplier": 1.8 },
+      { "key": "CT_GEN", "label": "General Admission",  "rows": 4,  "cols": 40, "price_multiplier": 0.6 },
+      { "key": "CT_PIT", "label": "Pit Lane Walk",      "rows": 1,  "cols": 6,  "price_multiplier": 5.0 }
+    ]
+  },
+  {
+    "id": "venue_007",
+    "name": "Allegiant Stadium",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "US",
+    "address": "3333 Al Davis Way, Las Vegas, NV 89118",
+    "capacity": 65000,
+    "layout_key": "allegiant",
+    "sections": [
+      { "key": "AL_FLD", "label": "Field Level",      "rows": 5, "cols": 22, "price_multiplier": 2.4 },
+      { "key": "AL_CLB", "label": "Club & Loft",      "rows": 4, "cols": 18, "price_multiplier": 2.0 },
+      { "key": "AL_MID", "label": "Mid Level",        "rows": 6, "cols": 22, "price_multiplier": 1.3 },
+      { "key": "AL_UPR", "label": "Upper Level",      "rows": 7, "cols": 24, "price_multiplier": 0.75 },
+      { "key": "AL_SKY", "label": "Sky Lounge Suite", "rows": 1, "cols": 6,  "price_multiplier": 5.5 }
+    ]
+  },
+  {
+    "id": "venue_008",
+    "name": "Staples Center",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US",
+    "address": "1111 S Figueroa St, Los Angeles, CA 90015",
+    "capacity": 19060,
+    "layout_key": "staples",
+    "sections": [
+      { "key": "ST_FLR", "label": "Floor — GA",   "rows": 3, "cols": 18, "price_multiplier": 2.8 },
+      { "key": "ST_LOW", "label": "Lower Bowl",   "rows": 7, "cols": 16, "price_multiplier": 2.0 },
+      { "key": "ST_CLB", "label": "Club Level",   "rows": 4, "cols": 14, "price_multiplier": 1.5 },
+      { "key": "ST_UPR", "label": "Upper Bowl",   "rows": 6, "cols": 18, "price_multiplier": 0.8 }
+    ]
+  }
+]

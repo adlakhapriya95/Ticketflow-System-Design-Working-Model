@@ -1,0 +1,42 @@
+[
+  {
+    "id": "usr_001",
+    "name": "Alex Johnson",
+    "email": "alex@example.com",
+    "password_hash": "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+    "is_guest": false,
+    "created_at": "2025-01-01T10:00:00Z"
+  },
+  {
+    "id": "usr_002",
+    "name": "Maria Garcia",
+    "email": "maria@example.com",
+    "password_hash": "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+    "is_guest": false,
+    "created_at": "2025-01-05T14:30:00Z"
+  },
+  {
+    "id": "usr_003",
+    "name": "James Lee",
+    "email": "james@example.com",
+    "password_hash": "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+    "is_guest": false,
+    "created_at": "2025-02-12T08:15:00Z"
+  },
+  {
+    "id": "usr_76619a7e",
+    "name": "Priya",
+    "email": "priya_test@example.com",
+    "password_hash": "$2a$10$fhBfyZOOAY6oeO/O4jL65u5.tddyAEQJ6Z4meXMutjf97iZg6qgay",
+    "is_guest": false,
+    "created_at": "2026-04-10T04:34:27.473Z"
+  },
+  {
+    "id": "usr_ede55134",
+    "name": "Jadu",
+    "email": "test@yahoo.com",
+    "password_hash": "$2a$10$y0QYrkoV.9UGtiR13RTTOuafRRalNtq2XU8UYmCkdQ5vs5vG5Zvpa",
+    "is_guest": false,
+    "created_at": "2026-04-10T16:20:01.952Z"
+  }
+]

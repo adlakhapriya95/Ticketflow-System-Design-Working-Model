@@ -1,0 +1,158 @@
+[
+  {
+    "id": "bkg_001",
+    "user_id": "usr_001",
+    "event_id": "evt_001",
+    "status": "confirmed",
+    "subtotal": 178,
+    "service_fee": 21.36,
+    "total": 199.36,
+    "payment_method": "card",
+    "payment_last4": "4242",
+    "stripe_payment_intent": "pi_test_abc123",
+    "seats": [
+      {
+        "section_key": "SF_FLD",
+        "section_label": "Field Level",
+        "row": "B",
+        "col": 5,
+        "price_paid": 89
+      },
+      {
+        "section_key": "SF_FLD",
+        "section_label": "Field Level",
+        "row": "B",
+        "col": 6,
+        "price_paid": 89
+      }
+    ],
+    "created_at": "2025-06-01T18:42:00Z"
+  },
+  {
+    "id": "bkg_002",
+    "user_id": "usr_002",
+    "event_id": "evt_003",
+    "status": "confirmed",
+    "subtotal": 120,
+    "service_fee": 14.4,
+    "total": 134.4,
+    "payment_method": "apple_pay",
+    "payment_last4": null,
+    "stripe_payment_intent": "pi_test_def456",
+    "seats": [
+      {
+        "section_key": "MG_LOW",
+        "section_label": "Lower Sideline",
+        "row": "C",
+        "col": 11,
+        "price_paid": 120
+      }
+    ],
+    "created_at": "2025-06-10T20:15:00Z"
+  },
+  {
+    "id": "bkg_003",
+    "user_id": "usr_001",
+    "event_id": "evt_006",
+    "status": "confirmed",
+    "subtotal": 540,
+    "service_fee": 64.8,
+    "total": 604.8,
+    "payment_method": "card",
+    "payment_last4": "1337",
+    "stripe_payment_intent": "pi_test_ghi789",
+    "seats": [
+      {
+        "section_key": "CT_MAI",
+        "section_label": "Main Straight",
+        "row": "A",
+        "col": 3,
+        "price_paid": 180
+      },
+      {
+        "section_key": "CT_MAI",
+        "section_label": "Main Straight",
+        "row": "A",
+        "col": 4,
+        "price_paid": 180
+      },
+      {
+        "section_key": "CT_MAI",
+        "section_label": "Main Straight",
+        "row": "A",
+        "col": 5,
+        "price_paid": 180
+      }
+    ],
+    "created_at": "2025-06-18T11:30:00Z"
+  },
+  {
+    "id": "bkg_c198263c",
+    "user_id": "usr_76619a7e",
+    "event_id": "evt_001",
+    "status": "confirmed",
+    "subtotal": 196,
+    "service_fee": 23.52,
+    "total": 219.52,
+    "payment_method": "card",
+    "payment_last4": "4242",
+    "stripe_payment_intent": "pi_test_manual_001",
+    "seats": [
+      {
+        "seat_key": "SF_FLD_B_5",
+        "section_key": "SF_FLD",
+        "section_label": "Field Level",
+        "row": "B",
+        "col": 5,
+        "price_paid": 196
+      }
+    ],
+    "created_at": "2026-04-10T16:06:34.631Z"
+  },
+  {
+    "id": "bkg_6eaa722d",
+    "user_id": "usr_ede55134",
+    "event_id": "evt_003",
+    "status": "confirmed",
+    "subtotal": 360,
+    "service_fee": 43.2,
+    "total": 403.2,
+    "payment_method": "card",
+    "payment_last4": null,
+    "stripe_payment_intent": "pi_test_2x37oeat",
+    "seats": [
+      {
+        "section_key": "MG_FLR",
+        "section_label": "Floor",
+        "row": "A",
+        "col": 16,
+        "price_paid": 360,
+        "seat_key": "MG_FLR_A_16"
+      }
+    ],
+    "created_at": "2026-04-10T16:20:31.474Z"
+  },
+  {
+    "id": "bkg_58f7c381",
+    "user_id": "usr_ede55134",
+    "event_id": "evt_003",
+    "status": "confirmed",
+    "subtotal": 360,
+    "service_fee": 43.2,
+    "total": 403.2,
+    "payment_method": "card",
+    "payment_last4": null,
+    "stripe_payment_intent": "pi_test_0u7l5kpd",
+    "seats": [
+      {
+        "section_key": "MG_FLR",
+        "section_label": "Floor",
+        "row": "A",
+        "col": 15,
+        "price_paid": 360,
+        "seat_key": "MG_FLR_A_15"
+      }
+    ],
+    "created_at": "2026-04-10T16:24:29.767Z"
+  }
+]
